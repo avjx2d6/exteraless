@@ -2830,6 +2830,11 @@ public class LocaleController {
                     return formatString(seenDateRes, formatRelativeDate(diff));
                 }
             }
+            FastDateFormat formatterDay = getInstance().getFormatterDay();
+            if (madeShorter != null && hasSecondsField(formatterDay.getPattern())) {
+                formatterDay = FastDateFormat.getInstance(formatterDay.getPattern().replace(":ss", ""), formatterDay.getLocale());
+                madeShorter[0] = true;
+            }
             date *= 1000;
             Calendar rightNow = Calendar.getInstance();
             int day = rightNow.get(Calendar.DAY_OF_YEAR);
@@ -2845,7 +2850,7 @@ public class LocaleController {
             }
 
             if (dateDay == day && year == dateYear) {
-                return LocaleController.formatString(seenRes, LocaleController.formatString("TodayAtFormatted", R.string.TodayAtFormatted, getInstance().getFormatterDay().format(new Date(date))));
+                return LocaleController.formatString(seenRes, LocaleController.formatString("TodayAtFormatted", R.string.TodayAtFormatted, formatterDay.format(new Date(date))));
                 /*int diff = (int) (ConnectionsManager.getInstance().getCurrentTime() - date) / 60;
                 if (diff < 1) {
                     return LocaleController.getString(R.string.LastSeenNow);
@@ -2858,26 +2863,26 @@ public class LocaleController {
                 if (madeShorter != null) {
                     madeShorter[0] = true;
                     if (hour <= 6 && dateHour > 18 && is24HourFormat) {
-                        return LocaleController.formatString(seenRes, getInstance().getFormatterDay().format(new Date(date)));
+                        return LocaleController.formatString(seenRes, formatterDay.format(new Date(date)));
                     }
-                    return LocaleController.formatString(R.string.YesterdayAtFormatted, getInstance().getFormatterDay().format(new Date(date)));
+                    return LocaleController.formatString(R.string.YesterdayAtFormatted, formatterDay.format(new Date(date)));
                 } else {
-                    return LocaleController.formatString(seenRes, LocaleController.formatString("YesterdayAtFormatted", R.string.YesterdayAtFormatted, getInstance().getFormatterDay().format(new Date(date))));
+                    return LocaleController.formatString(seenRes, LocaleController.formatString("YesterdayAtFormatted", R.string.YesterdayAtFormatted, formatterDay.format(new Date(date))));
                 }
             } else if (Math.abs(System.currentTimeMillis() - date) < 31536000000L) {
                 if (usePersianCalendar && persianDate != null) {
-                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, persianDate.getPersianMonthDay(), getInstance().getFormatterDay().format(new Date(date)));
+                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, persianDate.getPersianMonthDay(), formatterDay.format(new Date(date)));
                     return LocaleController.formatString(seenDateKey, seenDateRes, format);
                 } else {
-                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, getInstance().getFormatterDayMonth().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, getInstance().getFormatterDayMonth().format(new Date(date)), formatterDay.format(new Date(date)));
                     return LocaleController.formatString(seenDateKey, seenDateRes, format);
                 }
             } else {
                 if (usePersianCalendar && persianDate != null) {
-                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, persianDate.getPersianNormalDate(), getInstance().getFormatterDay().format(new Date(date)));
+                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, persianDate.getPersianNormalDate(), formatterDay.format(new Date(date)));
                     return LocaleController.formatString(seenDateKey, seenDateRes, format);
                 } else {
-                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, getInstance().getFormatterYear().format(new Date(date)), getInstance().getFormatterDay().format(new Date(date)));
+                    String format = LocaleController.formatString("formatDateAtTime", R.string.formatDateAtTime, getInstance().getFormatterYear().format(new Date(date)), formatterDay.format(new Date(date)));
                     return LocaleController.formatString(seenDateKey, seenDateRes, format);
                 }
             }

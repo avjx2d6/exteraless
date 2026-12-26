@@ -12034,8 +12034,9 @@ public class ChatActivity extends BaseFragment implements
         if (actionModeOtherItem == null) {
             return;
         }
-        boolean translate = NekoConfig.showTranslate.Bool()
-                || NaConfig.INSTANCE.getShowTranslateMessageLLM().Bool() && LlmConfig.llmIsDefaultProvider();
+        boolean translate = (NekoConfig.showTranslate.Bool()
+                || NaConfig.INSTANCE.getShowTranslateMessageLLM().Bool() && LlmConfig.llmIsDefaultProvider())
+                && hasSelectedMessagesToTranslate();
         actionModeOtherItem.setSubItemVisibility(nkbtn_forward_noquote,
                 chatMode != MODE_SCHEDULED && NaConfig.INSTANCE.getShowNoQuoteForward().Bool());
         actionModeOtherItem.setSubItemVisibility(nkbtn_translate, translate);
@@ -12045,6 +12046,16 @@ public class ChatActivity extends BaseFragment implements
         actionModeOtherItem.setSubItemVisibility(nkbtn_hide, NekoConfig.showMessageHide.Bool());
         actionModeOtherItem.setSubItemVisibility(nkbtn_report, NekoConfig.showReport.Bool());
         actionModeOtherItem.setSubItemVisibility(nkbtn_detail, NekoConfig.showMessageDetails.Bool());
+        actionModeOtherItem.checkHideMenuItem();
+    }
+
+    private boolean hasSelectedMessagesToTranslate() {
+        for (MessageObject message : getSelectedMessages1()) {
+            if (canTranslateSelectedMessage(message) && !isTranslatingDialog(message)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void hideTagSelector() {
@@ -22166,10 +22177,6 @@ public class ChatActivity extends BaseFragment implements
                         (starItem != null && starItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                         (shareItem != null && shareItem.getVisibility() == View.VISIBLE ? 1 : 0)
                     ) < 4 ? View.VISIBLE : View.GONE);
-                }
-
-                if (actionModeOtherItem != null) {
-                    actionModeOtherItem.setSubItemVisibility(nkbtn_translate, !isTranslatingDialog(messageObject));
                 }
             }
         }

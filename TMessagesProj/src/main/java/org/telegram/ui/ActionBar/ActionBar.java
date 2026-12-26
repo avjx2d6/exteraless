@@ -169,6 +169,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     private int titleColorToSet = 0;
     private boolean overlayTitleAnimation;
     private boolean titleAnimationRunning;
+    private SimpleTextView fadingInTitleTextView;
     private boolean fromBottom;
     private boolean centerScale;
     private CharSequence subtitle;
@@ -2064,8 +2065,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 ellipsizeSpanAnimator.addView(titleTextView[1]);
             }
             overlayTitleAnimationInProgress = true;
-            // the new title keeps the alpha the title had, e.g. hidden under the topics opened in the side panel
-            final float titleAlpha = adaptiveBackgroundHideTitle ? 1.0f - onTopAnimated : titleTextView[0].getAlpha();
+            // the new title keeps the alpha the title had, e.g. hidden under the topics opened in the side panel;
+            // a title still fading in has a passing alpha, it was going to 1
+            final float titleAlpha = adaptiveBackgroundHideTitle ? 1.0f - onTopAnimated : titleTextView[0] == fadingInTitleTextView ? 1.0f : titleTextView[0].getAlpha();
             SimpleTextView tmp = titleTextView[1];
             titleTextView[1] = titleTextView[0];
             titleTextView[0] = tmp;
@@ -2343,6 +2345,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         if (interpolator != null) {
             a1.setInterpolator(interpolator);
         }
+        trackTitleFadeIn(a1);
         a1.start();
 
         titleAnimationRunning = true;
@@ -2373,6 +2376,15 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         requestLayout();
     }
 
+    private ViewPropertyAnimator trackTitleFadeIn(ViewPropertyAnimator animator) {
+        final SimpleTextView titleView = fadingInTitleTextView = titleTextView[0];
+        return animator.withEndAction(() -> {
+            if (fadingInTitleTextView == titleView) {
+                fadingInTitleTextView = null;
+            }
+        });
+    }
+
     // NagramX: use folder name as title
     public void setTitleAnimatedX(CharSequence title, Drawable rightDrawable, boolean forward, long duration) {
         if (titleTextView[0] == null || title == null) {
@@ -2391,7 +2403,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         setTitle(title, rightDrawable);
         titleTextView[0].setAlpha(0);
         titleTextView[0].setTranslationX(forward ? AndroidUtilities.dp(20) : -AndroidUtilities.dp(20));
-        titleTextView[0].animate().alpha(1f).translationX(0).setDuration(duration).start();
+        trackTitleFadeIn(titleTextView[0].animate().alpha(1f).translationX(0).setDuration(duration)).start();
 
         titleAnimationRunning = true;
         ViewPropertyAnimator a = titleTextView[1].animate().alpha(0);

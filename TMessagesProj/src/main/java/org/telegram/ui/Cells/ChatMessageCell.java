@@ -10675,6 +10675,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
                 photoImage.setRoundRadius(tl, tr, br, bl);
             }
+            transitionParams.retargetImage();
             updateAnimatedEmojis();
             if (stickerSetIcons != null && stickerSetIcons.die()) {
                 stickerSetIcons.detach(this);
@@ -13023,6 +13024,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     transitionParams.updatePhotoImageX = false;
                     photoImage.setImageCoords(x, currentMessageObject.type != MessageObject.TYPE_ROUND_VIDEO ? linkPreviewY : photoImage.getImageY(), photoImage.getImageWidth(), photoImage.getImageHeight());
                 }
+                if (transitionParams.imageChangeBoundsTransition) {
+                    transitionParams.animateToImageX = x;
+                    if (currentMessageObject.type != MessageObject.TYPE_ROUND_VIDEO) {
+                        transitionParams.animateToImageY = linkPreviewY;
+                    }
+                }
             }
         } else if (documentAttachType == DOCUMENT_ATTACH_TYPE_MUSIC) {
             ensureAudio().layoutMusic();
@@ -13122,6 +13129,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             if (!transitionParams.imageChangeBoundsTransition || transitionParams.updatePhotoImageX) {
                 transitionParams.updatePhotoImageX = false;
                 photoImage.setImageCoords((float) x, photoImage.getImageY(), photoImage.getImageWidth(), photoImage.getImageHeight());
+            }
+            if (transitionParams.imageChangeBoundsTransition) {
+                transitionParams.animateToImageX = x;
             }
             buttonX = (int) (x + (photoImage.getImageWidth() - dp(48)) / 2.0f);
             buttonY = (int) (photoImage.getImageY() + (photoImage.getImageHeight() - dp(48)) / 2);

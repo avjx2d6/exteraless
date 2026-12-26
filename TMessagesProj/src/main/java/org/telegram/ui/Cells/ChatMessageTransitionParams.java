@@ -931,6 +931,19 @@ public class ChatMessageTransitionParams {
         animateOutAnimateEmojiReply = null;
     }
 
+    /** The cell was laid out again while its photo is still moving: the transition has to end at the new place, not at the one it started for. */
+    public void retargetImage() {
+        if (!imageChangeBoundsTransition) {
+            return;
+        }
+        animateToImageY = cell.photoImage.getImageY();
+        animateToImageW = cell.photoImage.getImageWidth();
+        animateToImageH = cell.photoImage.getImageHeight();
+        if (animateRadius) {
+            animateToRadius = cell.photoImage.getRoundRadius().clone();
+        }
+    }
+
     public void resetAnimation() {
         animateChange = false;
         animatePinned = false;

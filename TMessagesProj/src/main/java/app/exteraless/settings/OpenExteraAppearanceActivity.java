@@ -34,7 +34,6 @@ import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.LaunchActivity;
-import org.telegram.ui.MainTabsLayout;
 
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.AvatarCornersPreviewCell;
@@ -702,7 +701,6 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
             if (enable) {
                 AppearanceConfig.iosNavigationBarStyle.setConfigBool(false);
                 notifyRow(iosNavBarRow);
-                leaveFloatingBottomNavigation();
             }
             rebuildAllAndSelf(view, enable);
             return;
@@ -1338,12 +1336,6 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
         toggleAllMd3Styles();
     }
 
-    private static void leaveFloatingBottomNavigation() {
-        if (MainTabsLayout.isBottomNavigationFloating()) {
-            MainTabsLayout.setBottomNavigationMode(MainTabsLayout.BOTTOM_NAVIGATION_MODE_SHOW);
-        }
-    }
-
     private static final int IOS_STYLE_COUNT = 2;
 
     private int iosSelectedCount() {
@@ -1378,7 +1370,6 @@ public class OpenExteraAppearanceActivity extends BaseNekoSettingsActivity {
         if (enable) {
             AppearanceConfig.iosNavigationBarStyle.setConfigBool(false);
             AppearanceConfig.iosChatHeader.setConfigBool(false);
-            leaveFloatingBottomNavigation();
         }
         NaConfig.INSTANCE.getSliderStyle().setConfigInt(enable ? STYLE_MD3 : 0);
         NaConfig.INSTANCE.getSwitchStyle().setConfigInt(enable ? SWITCH_STYLE_M3 : 0);
